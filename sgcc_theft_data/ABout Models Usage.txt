@@ -1,0 +1,47 @@
+Phase 1: Electricity Theft Detection System 🔒
+The goal of these models is to identify fraudulent consumers. The system uses a Hybrid Approach, combining 3 supervised models (learning from labels) and 2 unsupervised models (detecting outliers).
+
+1. XGBoost Classifier (Supervised)
+How it's used: It is our "High-Precision Leader." It analyzes structured features like "Mean Consumption," "Usage Variance," and "Peak-to-Low Ratio."
+Strength: Excellent at handling the tabular data from the sgcc_theft_data. It builds a forest of decision trees where each tree corrects the errors of the previous one.
+Result: Provides the most stable theft probability score for known fraud patterns.
+2. Random Forest Classifier (Supervised)
+How it's used: Acting as the "Robust Verifier," it creates hundreds of decision trees on random subsets of the data and averages their votes.
+Strength: It prevents the system from "overfitting" (being too rigid). It ensures that if one consumer's data is slightly noisy, the model doesn't give a false alarm.
+3. Deep Neural Network / ANN (Supervised)
+How it's used: A Multi-Layer Perceptron (MLP) built with TensorFlow. It has dense layers (128 -> 64 -> 32 neurons) that search for complex, non-linear relationships.
+Strength: Can detect subtle "theft signatures" that simple mathematical averages might miss.
+4. Isolation Forest (Unsupervised Anomaly)
+How it's used: Unlike the models above, this doesn't look at past fraud. Instead, it tries to isolate a consumer's behavior. If a consumer can be isolated in very few steps, they are "different" from the norm.
+Strength: Essential for detecting Zero-Day Theft (new ways of stealing electricity that we haven't seen or labeled before).
+5. Autoencoder (Unsupervised Deep Learning)
+How it's used: A neural network that tries to "compress" a consumer's usage data and then "re-inflate" it back to its original form.
+Strength: If the model fails to reconstruct the data accurately (high reconstruction error), it means the usage pattern is anomalous. It effectively learns what "Normal" looks like and flags anything else.
+6. Ensemble Theft Model (The Decision Maker)
+How it's used: This is a Weighted Voting System. It collects the predictions from all 5 models above.
+Logic: It gives more weight to high-performing models (XGBoost/NN) and less to anomaly detectors.
+Result: This ensemble provides the final 95.4% Accuracy shown in your dashboard.
+Phase 2: Power Load Forecasting System 📈
+These models predict future demand to help the grid manage supply and prevent blackouts.
+
+7. LSTM (Long Short-Term Memory)
+How it's used: A specialized Recurrent Neural Network (RNN). It processes consumption as a "sequence" over time (e.g., the last 30 days).
+Strength: It has "memory gates" that allow it to remember that usage was high last Friday and will likely be high this Friday too.
+8. Transformer (Attention-based)
+How it's used: The same architecture behind ChatGPT, but applied to power data. It uses "Self-Attention" to look at all days in a month simultaneously.
+Strength: It can focus on the most important days (like a sudden heatwave or a bank holiday) to make extremely sharp predictions.
+9. TCN (Temporal Convolutional Network)
+How it's used: Uses "Dilated Convolutions" (a specialized mathematical filter) to see very far back into history without needing a lot of memory.
+Strength: Faster and often more stable than LSTM for long-range forecasting.
+10. VAE (Variational Autoencoder)
+How it's used: Used primarily in the 
+
+dl/vae_anomaly.py
+ section. It generates a "probability distribution" of what the next day's power should be.
+Strength: If the actual consumption falls far outside this distribution, it triggers an "Anomaly Alert" even before the theft detection system runs.
+Summary Table:
+Model Category	Key Algorithms	Primary Goal
+Theft Detection	XGBoost, RF, ANN, IsoForest, Autoencoder	Identify fraudulent users and protect revenue.
+Forecasting	LSTM, Transformer, TCN	Predict future demand for grid stability.
+Anomaly	VAE, Isolation Forest	Identify unexpected patterns/emergencies in real-time.
+Every model works in parallel. When you enter a Consumer ID in the dashboard, all 10 models are potentially involved in generating the final risk level and forecast you see on the screen.
